@@ -19,6 +19,7 @@ THEMES = {
         "a": "#2a78d6",
         "b": "#eb6834",
         "c": "#1baf7a",
+        "d": "#1f2328",
     },
     "dark": {
         "back": "#0d1117",
@@ -28,6 +29,7 @@ THEMES = {
         "a": "#3987e5",
         "b": "#d95926",
         "c": "#199e70",
+        "d": "#f0f6fc",
     },
 }
 
@@ -44,30 +46,32 @@ def draw(results: dict[str, Any], folder: Path) -> None:
             ("geometric", "PyTorch Geometric,\nonly what matters", "soft"),
             ("full", "everything again", "b"),
             ("pull", "pull", "c"),
+            ("auto", "auto", "d"),
             ("push", "push", "a"),
         ):
             value = [r["ms"][way] for r in rows.values()]
             ax.plot(
                 changed,
                 [v["median"] for v in value],
-                "o-",
+                "o--" if way == "auto" else "o-",
                 color=c[colour],
                 lw=2,
                 ms=7,
                 mec=c["back"],
                 mew=1.5,
             )
-            at = {"geometric": 0, "full": 0, "pull": 0, "push": 0}[way]
+            last = way == "auto"  # on the left it lies under the line for push
+            at = -1 if last else 0
             ax.annotate(
                 name,
                 (changed[at], value[at]["median"]),
-                (-9, 0),
+                (9 if last else -9, 0),
                 textcoords="offset points",
-                ha="right",
+                ha="left" if last else "right",
                 va="center",
                 color=c["ink"],
             )
-        ax.set(xscale="log", yscale="log", xlim=(0.012, 15000), xlabel="Papers changed, out of 169,343")
+        ax.set(xscale="log", yscale="log", xlim=(0.004, 60000), xlabel="Papers changed, out of 169,343")
         ax.set_xticks(changed, [f"{n:,}" for n in changed])
         ax.set_yticks([1, 10, 100, 1000], ["1 ms", "10 ms", "100 ms", "1 s"])
         ax.minorticks_off()
