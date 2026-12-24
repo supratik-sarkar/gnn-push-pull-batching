@@ -6,7 +6,7 @@ When a few nodes of a graph change, bring a graph neural network's output up to 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/updates-dark.png">
-  <img src="docs/images/updates-light.png" alt="Time to bring every prediction up to date on 169,343 papers. After one change, push takes 2 ms, pull 9 ms, computing everything 52 ms and PyTorch Geometric's subgraph 145 ms. With 10,000 changes, computing everything is fastest at 60 ms." width="620">
+  <img src="docs/images/updates-light.png" alt="Time to bring every prediction up to date on 169,343 papers. After one change, push takes 2 ms, pull 9 ms, computing everything 52 ms and PyTorch Geometric's subgraph 145 ms. With 10,000 changes, choosing for each layer (auto) is fastest at 43 ms; computing everything takes 60 ms." width="620">
 </picture>
 
 ## Why this matters
@@ -36,13 +36,13 @@ The code is short: [the graph](src/pushpull/graph.py), [the network](src/pushpul
 
 ## Results
 
-Citations between 169,343 papers ([ogbn-arxiv](https://ogb.stanford.edu/docs/nodeprop/#ogbn-arxiv)). Median milliseconds of 7 rounds on an Apple M4 Pro with 6 threads.
+Citations between 169,343 papers ([ogbn-arxiv](https://ogb.stanford.edu/docs/nodeprop/#ogbn-arxiv)). Median milliseconds of 7 rounds on an Apple M4 Pro with 6 threads. Bold marks the fastest way in each row. For up to 100 changes auto chose push in every layer, so both are bold: they ran the same code, and the gap between them is timing noise.
 
 | Papers changed | Outputs that move, 2 layers | push | pull | auto | full |
 |---:|---:|---:|---:|---:|---:|
-| 1 | 3% | **2.1** | 8.6 | 2.0 | 52 |
-| 10 | 15% | **9.5** | 25 | 8.9 | 53 |
-| 100 | 31% | **13** | 43 | 13 | 54 |
+| 1 | 3% | **2.1** | 8.6 | **2.0** | 52 |
+| 10 | 15% | **9.5** | 25 | **8.9** | 53 |
+| 100 | 31% | **13** | 43 | **13** | 54 |
 | 1,000 | 57% | 39 | 77 | **23** | 55 |
 | 10,000 | 86% | 84 | 91 | **43** | 60 |
 
@@ -60,7 +60,9 @@ Citations between 169,343 papers ([ogbn-arxiv](https://ogb.stanford.edu/docs/nod
 | Fill batches of 2,048 nodes with 41,127 molecules | 516 batches, 99.3% full | 513 batches, 99.9% full |
 | Run those batches | 0.82 s | 0.82 s |
 
-For the second row it cuts out the neighbourhood with `k_hop_subgraph` and runs the network on that. It keeps nothing between two runs, which saves memory: the code here stores every layer.
+The first row is the median of 7 runs for both. In the second row the code here was timed 7 times and PyTorch Geometric 3 times, on the first 3 of the same 7 changes. The last row was timed 3 times for both.
+
+For the second row PyTorch Geometric cuts out the neighbourhood with `k_hop_subgraph` and runs the network on that. It keeps nothing between two runs, which saves memory: the code here stores every layer.
 
 For the batches, its dynamic sampler is just as good. Both leave the usual fixed number of graphs behind: to be sure that the largest molecules fit, a batch may hold only 9 graphs. That gives 4,570 batches that are 11% full, and takes 1.04 s.
 
