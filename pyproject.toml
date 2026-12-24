@@ -1,20 +1,41 @@
-
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "project"
-version = "0.1.0"
-requires-python = ">=3.10"
-description = "Research-grade project"
+name = "pushpull-gnn"
+version = "0.2.0"
+description = "Update a graph neural network after a small change without computing everything again"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Supratik Sarkar" }]
+dependencies = ["torch>=2.6", "numpy>=2.0"]
 
-[tool.black]
-line-length = 100
+[project.optional-dependencies]
+# PyTorch Geometric 2.8.1 does not load with every newer PyTorch.
+compare = ["torch==2.13.0", "torch_geometric==2.8.1", "pandas>=2.2", "matplotlib>=3.9"]
+dev = ["pushpull-gnn[compare]", "pytest>=8", "hypothesis>=6", "ruff>=0.8", "mypy>=1.13", "pandas-stubs>=2.2"]
 
-[tool.isort]
-profile = "black"
+[project.scripts]
+pushpull = "pushpull.cli:main"
 
-[tool.flake8]
-max-line-length = 100
-extend-ignore = ["E203", "W503"]
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["torch_geometric.*", "matplotlib.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
