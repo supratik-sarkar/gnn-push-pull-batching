@@ -1,0 +1,697 @@
+{
+ "environment": {
+  "machine": "Darwin arm64",
+  "python": "3.12.13",
+  "torch": "2.13.0",
+  "torch_geometric": "2.8.1",
+  "threads": 6
+ },
+ "updates": {
+  "data": "ogbn-arxiv: 169,343 papers, citations used in both directions",
+  "edges_with_loops": 2484941,
+  "most_neighbours": 13162,
+  "rounds": 7,
+  "layers": {
+   "2": {
+    "test_accuracy": 0.5338147878646851,
+    "changed": {
+     "1": {
+      "ms": {
+       "full": {
+        "median": 51.639,
+        "lowest": 50.589,
+        "highest": 55.521
+       },
+       "pull": {
+        "median": 8.594,
+        "lowest": 1.918,
+        "highest": 23.02
+       },
+       "push": {
+        "median": 2.103,
+        "lowest": 0.965,
+        "highest": 3.601
+       },
+       "auto": {
+        "median": 1.994,
+        "lowest": 0.905,
+        "highest": 3.591
+       },
+       "geometric": {
+        "median": 145.394,
+        "lowest": 102.309,
+        "highest": 308.16
+       }
+      },
+      "edges_read_share": {
+       "full": {
+        "median": 2.0,
+        "lowest": 2.0,
+        "highest": 2.0
+       },
+       "pull": {
+        "median": 0.079258,
+        "lowest": 0.000678,
+        "highest": 0.367863
+       },
+       "push": {
+        "median": 0.002295,
+        "lowest": 5.6e-05,
+        "highest": 0.013529
+       },
+       "auto": {
+        "median": 0.002295,
+        "lowest": 5.6e-05,
+        "highest": 0.013529
+       }
+      },
+      "nodes_changed_percent": {
+       "median": 3.12,
+       "lowest": 0.076,
+       "highest": 14.667
+      },
+      "largest_difference_from_starting_again": 1.52587890625e-05
+     },
+     "10": {
+      "ms": {
+       "full": {
+        "median": 52.775,
+        "lowest": 51.312,
+        "highest": 102.077
+       },
+       "pull": {
+        "median": 25.084,
+        "lowest": 18.87,
+        "highest": 61.194
+       },
+       "push": {
+        "median": 9.507,
+        "lowest": 5.663,
+        "highest": 17.984
+       },
+       "auto": {
+        "median": 8.928,
+        "lowest": 5.621,
+        "highest": 16.111
+       },
+       "geometric": {
+        "median": 321.858,
+        "lowest": 310.007,
+        "highest": 1001.705
+       }
+      },
+      "edges_read_share": {
+       "full": {
+        "median": 2.0,
+        "lowest": 2.0,
+        "highest": 2.0
+       },
+       "pull": {
+        "median": 0.381679,
+        "lowest": 0.285938,
+        "highest": 0.492615
+       },
+       "push": {
+        "median": 0.014337,
+        "lowest": 0.011044,
+        "highest": 0.032227
+       },
+       "auto": {
+        "median": 0.014337,
+        "lowest": 0.011044,
+        "highest": 0.032227
+       }
+      },
+      "nodes_changed_percent": {
+       "median": 15.275,
+       "lowest": 11.173,
+       "highest": 20.624
+      },
+      "largest_difference_from_starting_again": 8.392333984375e-05
+     },
+     "100": {
+      "ms": {
+       "full": {
+        "median": 53.769,
+        "lowest": 50.764,
+        "highest": 82.245
+       },
+       "pull": {
+        "median": 43.381,
+        "lowest": 41.472,
+        "highest": 82.481
+       },
+       "push": {
+        "median": 13.4,
+        "lowest": 12.172,
+        "highest": 39.982
+       },
+       "auto": {
+        "median": 13.266,
+        "lowest": 11.864,
+        "highest": 34.931
+       },
+       "geometric": {
+        "median": 719.162,
+        "lowest": 426.462,
+        "highest": 1502.602
+       }
+      },
+      "edges_read_share": {
+       "full": {
+        "median": 2.0,
+        "lowest": 2.0,
+        "highest": 2.0
+       },
+       "pull": {
+        "median": 0.707358,
+        "lowest": 0.673316,
+        "highest": 0.724643
+       },
+       "push": {
+        "median": 0.075168,
+        "lowest": 0.058029,
+        "highest": 0.080704
+       },
+       "auto": {
+        "median": 0.075168,
+        "lowest": 0.058029,
+        "highest": 0.080704
+       }
+      },
+      "nodes_changed_percent": {
+       "median": 31.477,
+       "lowest": 30.266,
+       "highest": 33.248
+      },
+      "largest_difference_from_starting_again": 0.0001678466796875
+     },
+     "1000": {
+      "ms": {
+       "full": {
+        "median": 55.398,
+        "lowest": 52.34,
+        "highest": 78.647
+       },
+       "pull": {
+        "median": 77.487,
+        "lowest": 73.86,
+        "highest": 143.922
+       },
+       "push": {
+        "median": 39.226,
+        "lowest": 27.259,
+        "highest": 103.944
+       },
+       "auto": {
+        "median": 22.682,
+        "lowest": 21.055,
+        "highest": 68.404
+       },
+       "geometric": {
+        "median": 472.562,
+        "lowest": 457.663,
+        "highest": 1625.78
+       }
+      },
+      "edges_read_share": {
+       "full": {
+        "median": 2.0,
+        "lowest": 2.0,
+        "highest": 2.0
+       },
+       "pull": {
+        "median": 1.121835,
+        "lowest": 1.101807,
+        "highest": 1.167713
+       },
+       "push": {
+        "median": 0.278722,
+        "lowest": 0.260697,
+        "highest": 0.325356
+       },
+       "auto": {
+        "median": 1.005896,
+        "lowest": 1.005248,
+        "highest": 1.007543
+       }
+      },
+      "nodes_changed_percent": {
+       "median": 57.236,
+       "lowest": 56.448,
+       "highest": 64.567
+      },
+      "largest_difference_from_starting_again": 0.000335693359375
+     },
+     "10000": {
+      "ms": {
+       "full": {
+        "median": 59.767,
+        "lowest": 55.333,
+        "highest": 100.152
+       },
+       "pull": {
+        "median": 91.463,
+        "lowest": 88.944,
+        "highest": 179.993
+       },
+       "push": {
+        "median": 83.747,
+        "lowest": 79.348,
+        "highest": 274.347
+       },
+       "auto": {
+        "median": 43.321,
+        "lowest": 38.855,
+        "highest": 110.229
+       },
+       "geometric": {
+        "median": 473.077,
+        "lowest": 421.331,
+        "highest": 1023.507
+       }
+      },
+      "edges_read_share": {
+       "full": {
+        "median": 2.0,
+        "lowest": 2.0,
+        "highest": 2.0
+       },
+       "pull": {
+        "median": 1.706423,
+        "lowest": 1.676925,
+        "highest": 1.722333
+       },
+       "push": {
+        "median": 0.796468,
+        "lowest": 0.762873,
+        "highest": 0.81902
+       },
+       "auto": {
+        "median": 1.060525,
+        "lowest": 1.05537,
+        "highest": 1.066121
+       }
+      },
+      "nodes_changed_percent": {
+       "median": 86.204,
+       "lowest": 86.082,
+       "highest": 86.723
+      },
+      "largest_difference_from_starting_again": 0.0005950927734375
+     }
+    },
+    "ms_geometric_all_nodes": {
+     "median": 183.292,
+     "lowest": 169.486,
+     "highest": 1853.941
+    }
+   },
+   "3": {
+    "test_accuracy": 0.5310165882110596,
+    "changed": {
+     "1": {
+      "ms": {
+       "full": {
+        "median": 95.36,
+        "lowest": 88.873,
+        "highest": 106.3
+       },
+       "pull": {
+        "median": 36.103,
+        "lowest": 7.173,
+        "highest": 71.449
+       },
+       "push": {
+        "median": 11.264,
+        "lowest": 2.24,
+        "highest": 406.64
+       },
+       "auto": {
+        "median": 11.279,
+        "lowest": 2.094,
+        "highest": 148.356
+       },
+       "geometric": {
+        "median": 488.46,
+        "lowest": 446.436,
+        "highest": 806.539
+       }
+      },
+      "edges_read_share": {
+       "full": {
+        "median": 3.0,
+        "lowest": 3.0,
+        "highest": 3.0
+       },
+       "pull": {
+        "median": 0.626258,
+        "lowest": 0.013913,
+        "highest": 1.057528
+       },
+       "push": {
+        "median": 0.07926,
+        "lowest": 0.000679,
+        "highest": 0.36787
+       },
+       "auto": {
+        "median": 0.07926,
+        "lowest": 0.000679,
+        "highest": 1.013529
+       }
+      },
+      "nodes_changed_percent": {
+       "median": 22.916,
+       "lowest": 0.482,
+       "highest": 41.746
+      },
+      "largest_difference_from_starting_again": 0.000640869140625
+     },
+     "10": {
+      "ms": {
+       "full": {
+        "median": 89.207,
+        "lowest": 87.625,
+        "highest": 159.83
+       },
+       "pull": {
+        "median": 79.015,
+        "lowest": 65.814,
+        "highest": 95.007
+       },
+       "push": {
+        "median": 59.584,
+        "lowest": 30.958,
+        "highest": 86.29
+       },
+       "auto": {
+        "median": 29.452,
+        "lowest": 25.051,
+        "highest": 33.828
+       },
+       "geometric": {
+        "median": 872.03,
+        "lowest": 578.909,
+        "highest": 924.929
+       }
+      },
+      "edges_read_share": {
+       "full": {
+        "median": 3.0,
+        "lowest": 3.0,
+        "highest": 3.0
+       },
+       "pull": {
+        "median": 1.108313,
+        "lowest": 1.01203,
+        "highest": 1.245497
+       },
+       "push": {
+        "median": 0.381773,
+        "lowest": 0.285965,
+        "highest": 0.492753
+       },
+       "auto": {
+        "median": 1.014337,
+        "lowest": 1.011044,
+        "highest": 1.032227
+       }
+      },
+      "nodes_changed_percent": {
+       "median": 43.574,
+       "lowest": 39.279,
+       "highest": 46.674
+      },
+      "largest_difference_from_starting_again": 0.001220703125
+     },
+     "100": {
+      "ms": {
+       "full": {
+        "median": 89.012,
+        "lowest": 88.228,
+        "highest": 140.687
+       },
+       "pull": {
+        "median": 101.138,
+        "lowest": 99.975,
+        "highest": 166.73
+       },
+       "push": {
+        "median": 76.799,
+        "lowest": 70.505,
+        "highest": 143.473
+       },
+       "auto": {
+        "median": 44.364,
+        "lowest": 40.858,
+        "highest": 95.723
+       },
+       "geometric": {
+        "median": 717.916,
+        "lowest": 643.114,
+        "highest": 1663.755
+       }
+      },
+      "edges_read_share": {
+       "full": {
+        "median": 3.0,
+        "lowest": 3.0,
+        "highest": 3.0
+       },
+       "pull": {
+        "median": 1.551887,
+        "lowest": 1.529994,
+        "highest": 1.589007
+       },
+       "push": {
+        "median": 0.707795,
+        "lowest": 0.6737,
+        "highest": 0.725153
+       },
+       "auto": {
+        "median": 1.075168,
+        "lowest": 1.058029,
+        "highest": 1.080704
+       }
+      },
+      "nodes_changed_percent": {
+       "median": 60.708,
+       "lowest": 57.865,
+       "highest": 62.084
+      },
+      "largest_difference_from_starting_again": 0.001495361328125
+     },
+     "1000": {
+      "ms": {
+       "full": {
+        "median": 88.943,
+        "lowest": 87.837,
+        "highest": 135.433
+       },
+       "pull": {
+        "median": 143.844,
+        "lowest": 133.139,
+        "highest": 280.022
+       },
+       "push": {
+        "median": 137.109,
+        "lowest": 126.273,
+        "highest": 391.274
+       },
+       "auto": {
+        "median": 59.054,
+        "lowest": 55.966,
+        "highest": 152.289
+       },
+       "geometric": {
+        "median": 683.734,
+        "lowest": 642.108,
+        "highest": 1800.258
+       }
+      },
+      "edges_read_share": {
+       "full": {
+        "median": 3.0,
+        "lowest": 3.0,
+        "highest": 3.0
+       },
+       "pull": {
+        "median": 2.076821,
+        "lowest": 2.057174,
+        "highest": 2.123867
+       },
+       "push": {
+        "median": 1.127731,
+        "lowest": 1.107056,
+        "highest": 1.175256
+       },
+       "auto": {
+        "median": 2.005896,
+        "lowest": 2.005248,
+        "highest": 2.007543
+       }
+      },
+      "nodes_changed_percent": {
+       "median": 82.803,
+       "lowest": 82.162,
+       "highest": 87.336
+      },
+      "largest_difference_from_starting_again": 0.0013427734375
+     },
+     "10000": {
+      "ms": {
+       "full": {
+        "median": 92.326,
+        "lowest": 90.974,
+        "highest": 165.338
+       },
+       "pull": {
+        "median": 149.42,
+        "lowest": 146.651,
+        "highest": 213.622
+       },
+       "push": {
+        "median": 253.099,
+        "lowest": 248.501,
+        "highest": 458.321
+       },
+       "auto": {
+        "median": 76.666,
+        "lowest": 75.418,
+        "highest": 152.329
+       },
+       "geometric": {
+        "median": 738.021,
+        "lowest": 639.6,
+        "highest": 2115.614
+       }
+      },
+      "edges_read_share": {
+       "full": {
+        "median": 3.0,
+        "lowest": 3.0,
+        "highest": 3.0
+       },
+       "pull": {
+        "median": 2.699633,
+        "lowest": 2.670191,
+        "highest": 2.715342
+       },
+       "push": {
+        "median": 1.766737,
+        "lowest": 1.732295,
+        "highest": 1.788454
+       },
+       "auto": {
+        "median": 2.060525,
+        "lowest": 2.05537,
+        "highest": 2.066121
+       }
+      },
+      "nodes_changed_percent": {
+       "median": 96.34,
+       "lowest": 96.254,
+       "highest": 96.641
+      },
+      "largest_difference_from_starting_again": 0.00140380859375
+     }
+    },
+    "ms_geometric_all_nodes": {
+     "median": 326.468,
+     "lowest": 307.675,
+     "highest": 1959.57
+    }
+   }
+  }
+ },
+ "drift": {
+  "updates": 1000,
+  "largest_difference": 0.000102996826171875,
+  "largest_output": 62.61478805541992,
+  "different_predictions": 0
+ },
+ "batches": {
+  "data": "ogbg-molhiv: 41,127 molecules in random order",
+  "room_atoms": 2048,
+  "room_edges": 8192,
+  "average_atoms": 25.5,
+  "largest_atoms": 222,
+  "plans": {
+   "9 graphs in every batch": {
+    "batches": 4570,
+    "room_used_percent": 11.2,
+    "fullest_batch_atoms": 442,
+    "seconds_planning": {
+     "median": 0.001,
+     "lowest": 0.001,
+     "highest": 0.116
+    },
+    "seconds_running": {
+     "median": 1.043,
+     "lowest": 1.032,
+     "highest": 1.048
+    }
+   },
+   "PyTorch Geometric's dynamic sampler": {
+    "batches": 516,
+    "room_used_percent": 99.3,
+    "fullest_batch_atoms": 2048,
+    "seconds_planning": {
+     "median": 0.016,
+     "lowest": 0.015,
+     "highest": 0.016
+    },
+    "seconds_running": {
+     "median": 0.818,
+     "lowest": 0.815,
+     "highest": 0.828
+    }
+   },
+   "one open batch": {
+    "batches": 516,
+    "room_used_percent": 99.3,
+    "fullest_batch_atoms": 2048,
+    "seconds_planning": {
+     "median": 0.014,
+     "lowest": 0.014,
+     "highest": 0.014
+    },
+    "seconds_running": {
+     "median": 0.815,
+     "lowest": 0.815,
+     "highest": 0.818
+    }
+   },
+   "four open batches": {
+    "batches": 513,
+    "room_used_percent": 99.9,
+    "fullest_batch_atoms": 2048,
+    "seconds_planning": {
+     "median": 0.017,
+     "lowest": 0.017,
+     "highest": 0.017
+    },
+    "seconds_running": {
+     "median": 0.82,
+     "lowest": 0.809,
+     "highest": 0.82
+    }
+   },
+   "sixteen open batches": {
+    "batches": 513,
+    "room_used_percent": 99.9,
+    "fullest_batch_atoms": 2048,
+    "seconds_planning": {
+     "median": 0.028,
+     "lowest": 0.028,
+     "highest": 0.028
+    },
+    "seconds_running": {
+     "median": 0.811,
+     "lowest": 0.81,
+     "highest": 0.815
+    }
+   }
+  }
+ }
+}
