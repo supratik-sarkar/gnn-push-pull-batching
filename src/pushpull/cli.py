@@ -1,4 +1,4 @@
-"""pushpull demo | bench | plot"""
+"""pushpull demo | serve | bench | plot"""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import torch
+from torch import Tensor
 
 from .batching import budget_batches, fixed_batches
 from .gcn import GCN, LiveGCN
@@ -18,14 +19,31 @@ from .graph import Graph
 RESULTS = Path("docs/results/benchmark.json")
 
 
-def demo() -> None:
-    """Works offline: a made-up network of 100,000 people and 1,000,000 links."""
+def network(people: int, links: int) -> tuple[GCN, Graph, Tensor, torch.Generator]:
+    """A made-up network, with a graph neural network that has random weights."""
     generator = torch.Generator().manual_seed(0)
     torch.manual_seed(0)
-    people, links = 100_000, 1_000_000
     source, target = (torch.randint(people, (links,), generator=generator) for _ in range(2))
     graph, x = Graph.from_edges(source, target, people), torch.randn(people, 64, generator=generator)
-    model = GCN([64, 64, 16]).requires_grad_(False)
+    return GCN([64, 64, 16]).requires_grad_(False), graph, x, generator
+
+
+def serve(port: int) -> None:
+    from .serve import Updates, server
+
+    model, graph, x, _ = network(100_000, 1_000_000)
+    updates = Updates(LiveGCN(model, graph, x))
+    print(f"http://127.0.0.1:{port}  100,000 nodes with 64 numbers each. Stop with Ctrl+C", flush=True)
+    try:
+        server(updates, port).serve_forever()
+    except KeyboardInterrupt:
+        updates.close()
+
+
+def demo() -> None:
+    """Works offline: a made-up network of 100,000 people and 1,000,000 links."""
+    people, links = 100_000, 1_000_000
+    model, graph, x, generator = network(people, links)
     print(f"A network of {people:,} people and {links:,} links, and a graph neural network with 2 layers.\n")
     times = []
     for _ in range(3):
@@ -62,20 +80,29 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "command",
-        choices=["demo", "bench", "plot"],
-        help="demo works offline; bench downloads 85 MB once and measures; plot draws the figures",
+        choices=["demo", "serve", "bench", "plot"],
+        help="demo and serve work offline; bench downloads 117 MB once and measures; plot draws the figures",
     )
-    parser.add_argument("--part", choices=["updates", "drift", "batches"], help="measure only this part")
+    parser.add_argument(
+        "--part",
+        choices=["updates", "products", "service", "drift", "batches"],
+        help="measure only this part",
+    )
+    parser.add_argument("--port", type=int, default=8000, help="for serve")
     args = parser.parse_args()
     command = args.command
     if command == "demo":
         demo()
+    elif command == "serve":
+        serve(args.port)
     elif command == "bench":
         from . import bench
 
         torch.set_num_threads(min(6, torch.get_num_threads()))
         parts: dict[str, Callable[[], object]] = {
-            "updates": bench.updates,
+            "updates": bench.papers,
+            "products": bench.products,
+            "service": bench.service,
             "drift": bench.drift,
             "batches": bench.batches,
         }

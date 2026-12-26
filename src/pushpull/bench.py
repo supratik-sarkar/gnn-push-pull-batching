@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import platform
 import statistics
+import subprocess
+import sys
+import threading
 import time
 from collections.abc import Callable
 from typing import Any
@@ -20,6 +24,7 @@ from . import data
 from .batching import budget_batches, fixed_batches, join
 from .gcn import GCN, LiveGCN, Way
 from .graph import Graph
+from .serve import Updates, server
 
 WAYS: tuple[Way, ...] = ("full", "pull", "push", "auto")
 
@@ -34,7 +39,7 @@ def _summary(values: list[float], digits: int = 3) -> dict[str, float]:
 
 def train(graph: Graph, d: dict[str, Tensor], layers: int, steps: int = 40) -> tuple[GCN, float]:
     torch.manual_seed(0)
-    model = GCN([d["x"].shape[1], *[128] * (layers - 1), 40])
+    model = GCN([d["x"].shape[1], *[128] * (layers - 1), int(d["y"].max()) + 1])
     optimiser = torch.optim.Adam(model.parameters(), lr=0.01)
     for _ in range(steps):
         optimiser.zero_grad()
@@ -77,12 +82,19 @@ class Geometric:
         return reached, self.run(x[needed], edge, self.weight[mask])[place]
 
 
-def updates(rounds: int = 7) -> dict[str, Any]:
-    """Change k random papers, by swapping in the vectors of k others, and bring the output up to date."""
-    d = data.arxiv()
+def papers() -> dict[str, Any]:
+    return updates(data.arxiv(), "ogbn-arxiv: 169,343 papers, citations used in both directions")
+
+
+def products() -> dict[str, Any]:
+    return updates(data.computers(), "Amazon Computers: 13,752 products, joined if often bought together")
+
+
+def updates(d: dict[str, Tensor], name: str, rounds: int = 7) -> dict[str, Any]:
+    """Change k random nodes, by swapping in the vectors of k others, and bring the output up to date."""
     graph = Graph.from_edges(d["source"], d["target"], len(d["x"]))
     out: dict[str, Any] = {
-        "data": "ogbn-arxiv: 169,343 papers, citations used in both directions",
+        "data": name,
         "edges_with_loops": graph.edge_count,
         "most_neighbours": int(graph.out.degree(torch.arange(graph.nodes)).max()),
         "rounds": rounds,
@@ -138,6 +150,43 @@ def updates(rounds: int = 7) -> dict[str, Any]:
             "changed": rows,
             "ms_geometric_all_nodes": _summary(start_full),
         }
+    return out
+
+
+def service(seconds: float = 6) -> dict[str, Any]:
+    """Changes arrive over HTTP, one paper each. How long until the caller has the new predictions?"""
+    d = data.arxiv()
+    graph = Graph.from_edges(d["source"], d["target"], len(d["x"]))
+    model, _ = train(graph, d, 2)
+    picks = torch.randint(graph.nodes, (2, 8000), generator=torch.Generator().manual_seed(2))
+    papers = [
+        {"nodes": [node], "x": [[round(v, 4) for v in d["x"][other].tolist()]]}
+        for node, other in zip(*picks.tolist(), strict=True)
+    ]
+    out: dict[str, Any] = {
+        "data": "ogbn-arxiv, 2 layers, one paper in every change",
+        "seconds_per_rate": seconds,
+        "ways": {},
+    }
+    for way in ("auto", "full"):
+        rows = {}
+        for rate in (10, 30, 100, 300, 1000):
+            updates = Updates(LiveGCN(model, graph, d["x"]), way)
+            web = server(updates, 0)
+            threading.Thread(target=web.serve_forever, daemon=True).start()
+            told = subprocess.run(
+                [sys.executable, "-m", "pushpull.load", str(web.server_port), str(rate), str(seconds)],
+                input=json.dumps(papers),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            web.shutdown()
+            web.server_close()
+            updates.close()
+            rows[rate] = json.loads(told.stdout)
+            print(way, rate, rows[rate])
+        out["ways"][way] = rows
     return out
 
 

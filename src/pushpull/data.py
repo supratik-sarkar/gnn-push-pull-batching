@@ -1,6 +1,7 @@
-"""Two public graph data sets from the Open Graph Benchmark, downloaded once and checked.
+"""Three public graph data sets, downloaded once and checked.
 
 ogbn-arxiv is under ODC-BY 1.0, ogbg-molhiv under the MIT licence. See https://ogb.stanford.edu.
+Amazon Computers comes from https://github.com/shchur/gnn-benchmark, under the MIT licence.
 """
 
 from __future__ import annotations
@@ -18,23 +19,32 @@ import torch
 from torch import Tensor
 
 FOLDER = Path("data")
-SITE = "https://snap.stanford.edu/ogb/data/"
+OGB = "https://snap.stanford.edu/ogb/data/"
+SHCHUR = "https://raw.githubusercontent.com/shchur/gnn-benchmark/1e72912a0810cdf27ae54fd589a3b43358a2b161/data/npz/"
 FILES = {
-    "arxiv": ("nodeproppred/arxiv.zip", "49f85c801589ecdcc52cfaca99693aaea7b8af16a9ac3f41dd85a5f3193fe276"),
+    "arxiv": (
+        OGB + "nodeproppred/arxiv.zip",
+        "49f85c801589ecdcc52cfaca99693aaea7b8af16a9ac3f41dd85a5f3193fe276",
+    ),
     "hiv": (
-        "graphproppred/csv_mol_download/hiv.zip",
+        OGB + "graphproppred/csv_mol_download/hiv.zip",
         "47d747664b9e1653de5aac99bf26c015d88a3daa474f5a32f3fe5c014111375b",
+    ),
+    "computers": (
+        SHCHUR + "amazon_electronics_computers.npz",
+        "736ba1d9fd85eac2da83a5ad25c463f04b0031a6ca01563f90a7099d9e8ffb2c",
     ),
 }
 
 
 def fetch(name: str) -> Path:
-    path, expected = FOLDER / f"{name}.zip", FILES[name][1]
+    url, expected = FILES[name]
+    path = FOLDER / f"{name}{Path(url).suffix}"
     if not path.exists():
-        print(f"downloading {SITE}{FILES[name][0]}")
+        print(f"downloading {url}")
         FOLDER.mkdir(exist_ok=True)
         part = path.with_suffix(".part")
-        with urllib.request.urlopen(SITE + FILES[name][0], timeout=60) as reply, part.open("wb") as out:
+        with urllib.request.urlopen(url, timeout=60) as reply, part.open("wb") as out:
             shutil.copyfileobj(reply, out)
         part.replace(path)
     found = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -66,6 +76,25 @@ def arxiv() -> dict[str, Tensor]:
         torch.save(data, cache)
     loaded: dict[str, Tensor] = torch.load(cache, weights_only=True)
     return loaded
+
+
+def computers() -> dict[str, Tensor]:
+    """13,752 products and which are bought together: 767 words of their reviews, 10 kinds."""
+    with np.load(fetch("computers"), allow_pickle=False) as z:
+        x = np.zeros(z["attr_shape"], np.float32)
+        x[np.repeat(np.arange(len(x)), np.diff(z["attr_indptr"])), z["attr_indices"]] = z["attr_data"]
+        source = np.repeat(np.arange(len(x)), np.diff(z["adj_indptr"]))
+        target = z["adj_indices"].astype(np.int64)
+        y = torch.from_numpy(z["labels"])
+    order = torch.randperm(len(y), generator=torch.Generator().manual_seed(0))
+    return {
+        "source": torch.from_numpy(source),
+        "target": torch.from_numpy(target),
+        "x": torch.from_numpy(x),
+        "y": y,
+        "train": order[: len(y) * 6 // 10],
+        "test": order[len(y) * 8 // 10 :],
+    }
 
 
 def molecules() -> list[tuple[Tensor, Tensor, Tensor]]:
