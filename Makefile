@@ -8,7 +8,7 @@ help:
 	@echo "make demo   update a made-up network, offline (about 3 seconds)"
 	@echo "make test   check every way against starting again and against PyTorch Geometric"
 	@echo "make lint   style and type checks"
-	@echo "make bench  download 85 MB once, measure and draw the figure (about 3 minutes)"
+	@echo "make bench  download 117 MB once, measure and draw the figures (about 6 minutes)"
 
 $(BIN)/.ready: pyproject.toml
 	@$(PYTHON) -c "import sys; sys.exit(sys.version_info < (3, 12) and 'Python 3.12 or newer is needed, for example: make demo PYTHON=python3.12')"

@@ -1,17 +1,27 @@
 # Push-pull graph neural networks
 
-When a few nodes of a graph change, bring a graph neural network's output up to date without computing everything again.
+For graphs that change every second: products, papers, people or sensors, and the links between them. When a few nodes change, this brings every prediction up to date without computing the whole graph again.
 
 [![CI](https://github.com/supratik-sarkar/gnn-push-pull-batching/actions/workflows/ci.yml/badge.svg)](https://github.com/supratik-sarkar/gnn-push-pull-batching/actions/workflows/ci.yml)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/updates-dark.png">
-  <img src="docs/images/updates-light.png" alt="Time to bring every prediction up to date on 169,343 papers. After one change, push takes 2 ms, pull 9 ms, computing everything 52 ms and PyTorch Geometric's subgraph 145 ms. With 10,000 changes, choosing for each layer (auto) is fastest at 43 ms; computing everything takes 60 ms." width="620">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/panel-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/images/panel-phone-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.svg">
+  <img src="docs/images/panel-light.svg" alt="Animated result. Median wait for new predictions at 1,000 changes per second on a graph of 169,343 papers: 5 ms when only what changed is updated, 222 ms when everything is computed again." width="860">
 </picture>
 
-## Why this matters
+**With 1,000 changes a second on a graph of 169,343 papers, a caller has the new predictions after 5 ms. Computing everything again takes 222 ms.**
 
-A graph neural network describes each node by its neighbours: a paper by the papers it cites, an account by its payments. Graphs keep changing, but the usual code starts from the beginning each time. Most of that work gives the same answer as before.
+```bash
+git clone https://github.com/supratik-sarkar/gnn-push-pull-batching.git
+cd gnn-push-pull-batching
+make demo         # offline, on a processor
+```
+
+## When to use it
+
+Use it when a graph convolution has to stay up to date and few nodes change at a time. Compute everything again when most of the graph changes, when once an hour is enough, or when memory is short: every layer's result is kept.
 
 ## Three ways to update
 
@@ -34,7 +44,22 @@ flowchart LR
 
 The code is short: [the graph](src/pushpull/graph.py), [the network](src/pushpull/gcn.py), [the batches](src/pushpull/batching.py).
 
+## The update service
+
+```bash
+.venv/bin/pushpull serve          # a made-up graph of 100,000 nodes, on port 8000
+curl -s localhost:8000/update -d "{\"nodes\": [3], \"x\": [[$(seq -s, 64 | sed 's/,$//')]]}"
+curl -s "localhost:8000/predict?nodes=3,4"
+```
+
+Changes that arrive during an update wait, and the next update takes them together. There is no timer to set. At 1,000 changes a second, one update holds about 4 of them. Readers never wait and never see half an update. The code: [`serve.py`](src/pushpull/serve.py).
+
 ## Results
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/updates-dark.png">
+  <img src="docs/images/updates-light.png" alt="Time to bring every prediction up to date on 169,343 papers. After one change, push takes 2 ms, pull 9 ms, computing everything 52 ms and PyTorch Geometric's subgraph 145 ms. With 10,000 changes, choosing for each layer (auto) is fastest at 43 ms; computing everything takes 60 ms." width="620">
+</picture>
 
 Citations between 169,343 papers ([ogbn-arxiv](https://ogb.stanford.edu/docs/nodeprop/#ogbn-arxiv)). Median milliseconds of 7 rounds on an Apple M4 Pro with 6 threads. Bold marks the fastest way in each row. For up to 100 changes auto chose push in every layer, so both are bold: they ran the same code, and the gap between them is timing noise.
 
@@ -49,34 +74,14 @@ Citations between 169,343 papers ([ogbn-arxiv](https://ogb.stanford.edu/docs/nod
 - **One change goes far.** The best-connected paper has 13,161 neighbours. With 3 layers, one changed paper moves 23% of all outputs, and push gains less: 11 ms against 95 ms. With 10,000 changes and 3 layers, push is the slowest way (253 ms against 92 ms).
 - **Rounding errors stay small.** After 1,000 updates the largest difference was 0.0001, for outputs up to 63. No prediction changed.
 
-### Compared with PyTorch Geometric
+- **A small, dense graph gains less.** On 13,752 products with 36 neighbours each, 10 changes already move 51% of the outputs. Updating them takes 2 ms instead of 15.
+- **PyTorch Geometric** 2.8.1, which keeps nothing between runs, needs 145 ms after one change and 183 ms for everything.
 
-[PyTorch Geometric](https://github.com/pyg-team/pytorch_geometric) 2.8.1 runs the same weights, in its default edge-list form.
+The [measurements](docs/measurements.md) have both tables, the batches of small graphs, and a rounding error worth knowing. Every number is in [`docs/results/benchmark.json`](docs/results/benchmark.json). `make bench` measures them again.
 
-| Task | PyTorch Geometric | Here |
-|---|---:|---:|
-| Everything, 2 layers | 183 ms | 52 ms |
-| After one change, only the part that matters | 145 ms | 2.1 ms |
-| Fill batches of 2,048 nodes with 41,127 molecules | 516 batches, 99.3% full | 513 batches, 99.9% full |
-| Run those batches | 0.82 s | 0.82 s |
-
-The first row is the median of 7 runs for both. In the second row the code here was timed 7 times and PyTorch Geometric 3 times, on the first 3 of the same 7 changes. The last row was timed 3 times for both.
-
-For the second row PyTorch Geometric cuts out the neighbourhood with `k_hop_subgraph` and runs the network on that. It keeps nothing between two runs, which saves memory: the code here stores every layer.
-
-For the batches, its dynamic sampler is just as good. Both leave the usual fixed number of graphs behind: to be sure that the largest molecules fit, a batch may hold only 9 graphs. That gives 4,570 batches that are 11% full, and takes 1.04 s.
-
-Every number is in [`docs/results/benchmark.json`](docs/results/benchmark.json). `make bench` measures them again.
-
-## Quick start
+## Try it
 
 You need Python 3.12 or 3.13. The first run installs PyTorch into `.venv`; after that the demo works offline, without a GPU.
-
-```bash
-git clone https://github.com/supratik-sarkar/gnn-push-pull-batching.git
-cd gnn-push-pull-batching
-make demo
-```
 
 ```text
 A network of 100,000 people and 1,000,000 links, and a graph neural network with 2 layers.
@@ -89,29 +94,12 @@ A network of 100,000 people and 1,000,000 links, and a graph neural network with
   largest difference from starting again: 5e-08
 ```
 
-In your own code:
-
-```python
-import torch
-from pushpull.gcn import GCN, LiveGCN
-from pushpull.graph import Graph
-
-graph = Graph.from_edges(torch.tensor([0, 1, 2]), torch.tensor([1, 2, 3]), nodes=5)
-live = LiveGCN(GCN([8, 16, 2]), graph, torch.randn(5, 8))
-changed = live.update(torch.tensor([0]), torch.randn(1, 8))
-print(changed)  # node 0 and those up to two steps away: 0, 1, 2
-```
-
 | Command | What it does |
 |---|---|
 | `make demo` | Updates a made-up network, offline |
 | `make test` | Checks every way against starting again and against PyTorch Geometric |
-| `make bench` | Downloads 85 MB once, measures and draws the figure |
+| `make bench` | Downloads 117 MB once, measures and draws the figures (about 6 minutes) |
 | `make lint` | Style and type checks |
-
-## A rounding error worth knowing
-
-Adding thousands of small differences one by one to a large sum loses digits. On a paper with 13,161 neighbours that error grows with every update. `push` therefore adds the differences to each other first, and then once to the sum.
 
 ## Limits
 
@@ -119,10 +107,7 @@ Adding thousands of small differences one by one to a large sum loses digits. On
 - Graph convolutions only. Attention needs its weights again after each change, so differences cannot simply be added.
 - Every layer's result stays in memory.
 - The networks were trained for 40 steps to have realistic weights. They get 53% of the test papers right and are not meant as good classifiers.
-- The 10% limit for `auto` was chosen on this machine and this graph.
+- The 10% limit for `auto` was chosen on this machine and the graph of papers.
+- The service is a small example: one process, no sign-in, nothing stored on disk. The load came from the same machine.
 
-## Related work
-
-Choosing between push and pull comes from graph search: Beamer, Asanović and Patterson, [Direction-Optimizing Breadth-First Search](https://doi.org/10.1109/SC.2012.50) (2012). The data sets are from the [Open Graph Benchmark](https://ogb.stanford.edu) (ogbn-arxiv: ODC-BY, ogbg-molhiv: MIT) and are downloaded, not included. The network is the [graph convolution of Kipf and Welling](https://arxiv.org/abs/1609.02907).
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
+Choosing between push and pull comes from graph search ([Beamer, Asanović and Patterson, 2012](https://doi.org/10.1109/SC.2012.50)). See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
